@@ -1,7 +1,6 @@
 import SwiftUI
 import Defaults
 import KeyboardShortcuts
-import Settings
 
 struct LinksSettingsPane: View {
   @Default(.linkRules) private var rules
@@ -10,45 +9,50 @@ struct LinksSettingsPane: View {
   @State private var sample = "ABC-123"
 
   var body: some View {
-    Settings.Container(contentWidth: 500) {
-      Settings.Section(label: { Text("Shortcut", tableName: "LinksSettings") }) {
+    // Labels are right-aligned like in the other panes, while the rules span both columns.
+    Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 16) {
+      GridRow {
+        Text("Shortcut", tableName: "LinksSettings")
+          .gridColumnAlignment(.trailing)
         KeyboardShortcuts.Recorder(for: .openLink)
           .help(Text("ShortcutTooltip", tableName: "LinksSettings"))
           .accessibilityLabel(Text("Shortcut", tableName: "LinksSettings"))
       }
 
-      Settings.Section(title: "") {
-        VStack(alignment: .leading) {
-          List(selection: $selection) {
-            ForEach($rules) { $rule in
-              LinkRuleRow(rule: $rule).tag(rule.id)
-            }
-            .onMove { rules.move(fromOffsets: $0, toOffset: $1) }
+      VStack(alignment: .leading) {
+        List(selection: $selection) {
+          ForEach($rules) { $rule in
+            LinkRuleRow(rule: $rule).tag(rule.id)
           }
-          .frame(minHeight: 200)
-          .onDeleteCommand(perform: removeSelected)
-
-          ControlGroup {
-            Button("", systemImage: "plus") {
-              let rule = LinkRule(name: "", pattern: "^(.+)$", urlTemplate: "https://example.com/{1}")
-              rules.append(rule)
-              selection = rule.id
-            }
-            Button("", systemImage: "minus", action: removeSelected)
-              .disabled(selection == nil)
-          }.frame(width: 50)
-
-          Text("RulesDescription", tableName: "LinksSettings")
-            .fixedSize(horizontal: false, vertical: true)
-            .foregroundStyle(.gray)
-            .controlSize(.small)
+          .onMove { rules.move(fromOffsets: $0, toOffset: $1) }
         }
+        .listStyle(.bordered)
+        .frame(height: 220)
+        .onDeleteCommand(perform: removeSelected)
+
+        ControlGroup {
+          Button("", systemImage: "plus") {
+            let rule = LinkRule(name: "", pattern: "^(.+)$", urlTemplate: "https://example.com/{1}")
+            rules.append(rule)
+            selection = rule.id
+          }
+          Button("", systemImage: "minus", action: removeSelected)
+            .disabled(selection == nil)
+        }
+        .frame(width: 50)
+
+        Text("RulesDescription", tableName: "LinksSettings")
+          .fixedSize(horizontal: false, vertical: true)
+          .foregroundStyle(.gray)
+          .controlSize(.small)
       }
 
-      Settings.Section(label: { Text("Test", tableName: "LinksSettings") }) {
+      GridRow {
+        Text("Test", tableName: "LinksSettings")
         VStack(alignment: .leading) {
           TextField("", text: $sample)
-            .frame(width: 300)
+            .labelsHidden()
+            .textFieldStyle(.roundedBorder)
           Group {
             if let url = LinkOpener.url(for: sample, rules: rules) {
               Link(url.absoluteString, destination: url)
@@ -59,10 +63,12 @@ struct LinksSettingsPane: View {
           .controlSize(.small)
           .lineLimit(1)
           .truncationMode(.middle)
-          .frame(width: 300, alignment: .leading)
         }
       }
     }
+    .frame(width: 500, alignment: .leading)
+    .padding(.vertical, 20)
+    .padding(.horizontal, 30)
   }
 
   private func removeSelected() {
@@ -76,7 +82,7 @@ private struct LinkRuleRow: View {
   @Binding var rule: LinkRule
 
   var body: some View {
-    HStack(alignment: .top) {
+    HStack(alignment: .firstTextBaseline) {
       Toggle("", isOn: $rule.enabled)
         .labelsHidden()
       VStack(alignment: .leading, spacing: 4) {
