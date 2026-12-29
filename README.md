@@ -17,6 +17,9 @@ Maccy works on macOS Sonoma 14 or higher.
 
 * [Features](#features)
 * [Install](#install)
+  * [Homebrew](#homebrew)
+  * [Manual](#manual)
+  * [Accessibility permission](#accessibility-permission)
 * [Usage](#usage)
 * [Advanced](#advanced)
   * [Ignore Copied Items](#ignore-copied-items)
@@ -44,11 +47,35 @@ Maccy works on macOS Sonoma 14 or higher.
 
 ## Install
 
-Download the latest version from the [releases](https://github.com/p0deje/Maccy/releases/latest) page, or use [Homebrew](https://brew.sh/):
+This is a [fork](https://github.com/xuzhaocheng/Maccy) of [p0deje/Maccy](https://github.com/p0deje/Maccy), published as `maccy-plus`. The `maccy` cask in Homebrew installs the original app, without the changes made here.
+
+### Homebrew
 
 ```sh
-brew install maccy
+brew install --cask xuzhaocheng/tap/maccy-plus
 ```
+
+If the original Maccy is installed, remove it first with `brew uninstall --cask maccy`. Do not add `--zap`, which also deletes your clipboard history.
+
+If Homebrew refuses to load the cask because it is not trusted, run `brew trust --cask xuzhaocheng/tap/maccy-plus` and install again.
+
+To upgrade:
+
+```sh
+brew update && brew upgrade --cask maccy-plus
+```
+
+### Manual
+
+Download the zip from the [latest release](https://github.com/xuzhaocheng/Maccy/releases/latest), unzip it and move `Maccy.app` to `/Applications`. The app is not notarized, so remove the quarantine attribute before opening it:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Maccy.app
+```
+
+### Accessibility permission
+
+To paste automatically, Maccy must be allowed in System Settings -> Privacy & Security -> Accessibility. Builds are ad-hoc signed, so macOS may drop this permission after an upgrade. If pasting stops working, remove Maccy from the list and add it again.
 
 ## Usage
 
